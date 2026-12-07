@@ -173,10 +173,11 @@
           solid(685, 175, 75), solid(805, 125, 155)
         ], [], { x: 900, y: 47 }),
         room([
-          solid(0, 468, 135, 72), timed(210, 430, 85, 16, [true, false, true, true]),
-          moving(350, 390, 85, 16, "y", 22, 2), timed(490, 420, 85, 16, [true, true, false, true], 1),
-          moving(630, 380, 85, 16, "x", 22, 2), solid(825, 468, 135, 72)
-        ], [spike(755, 446, 48, 4, 2, 1)]),
+          solid(0, 468, 210, 72), waitZone(35, 420, 145, 16),
+          moving(305, 390, 100, 16, "x", 135, 8, 3),
+          moving(530, 420, 100, 16, "y", 30, 8, 3, true),
+          solid(700, 420, 260, 120)
+        ]),
         room([
           solid(0, 468, 135, 72), timed(205, 425, 82, 16, [true, true, false, true]),
           timed(345, 390, 82, 16, [true, false, true, true], 1), moving(485, 420, 82, 16, "x", 20, 2),
