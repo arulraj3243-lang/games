@@ -17,6 +17,7 @@
   // Every room is authored here: platform coordinates are in the 960 x 540 canvas.
   const room = (platforms, hazards = [], exitAt = null) => ({ platforms, hazards, exit: exitAt });
   const solid = (x, y, w, h = 16) => ({ x, y, w, h, kind: "solid" });
+  const shortcut = (x, y, w, h = 16) => ({ ...solid(x, y, w, h), shortcut: true });
   const moving = (x, y, w, h, axis, range, beats = 4) => ({
     x, y, w, h, kind: "moving", axis, range, beats
   });
@@ -42,9 +43,10 @@
           solid(0, 468, 960, 72), solid(220, 430, 155), solid(475, 365, 175)
         ], [], { x: 900, y: 390 }),
         room([
-          solid(0, 468, 175, 72), solid(240, 418, 125), solid(420, 378, 125),
-          solid(600, 418, 125), solid(790, 468, 170, 72)
-        ]),
+          solid(0, 468, 160, 72), solid(220, 430, 145), solid(415, 390, 85),
+          solid(300, 350, 100), solid(430, 310, 135), solid(610, 270, 80),
+          solid(735, 230, 85), solid(855, 190, 105), shortcut(515, 255, 85)
+        ], [], { x: 900, y: 112 }),
         room([
           solid(0, 468, 170, 72), solid(230, 408, 130), solid(415, 368, 125),
           solid(595, 408, 130), solid(785, 468, 175, 72)
@@ -186,7 +188,10 @@
   const held = new Set();
   const buttons = [];
 
-  const player = { x: 62, y: FLOOR - 40, w: 26, h: 40, vx: 0, vy: 0, grounded: false, coyote: 0, jumpBuffer: 0 };
+  const player = {
+    x: 62, y: FLOOR - 40, w: 26, h: 40, vx: 0, vy: 0, grounded: false,
+    coyote: 0, jumpBuffer: 0, beatBoosted: false, shortcutRewarded: false
+  };
   let currentPlatforms = [];
   let currentHazards = [];
   let exit = { x: 900, y: 390, w: 34, h: 78 };
@@ -234,6 +239,8 @@
     player.grounded = false;
     player.coyote = 0;
     player.jumpBuffer = 0;
+    player.beatBoosted = false;
+    player.shortcutRewarded = false;
     beatBoostTimer = 0;
     exit = { x: 900, y: 390, w: 34, h: 78, ...(data.exit || {}) };
     if (resetBeat && audio) {
@@ -332,6 +339,7 @@
       player.grounded = false;
       player.coyote = 0;
       player.jumpBuffer = 0;
+      player.beatBoosted = boost;
       if (boost) {
         beatBoostTimer = 0.75;
         toast("BEAT BOOST!  + HEIGHT");
@@ -353,6 +361,11 @@
         player.y = p.y - player.h;
         player.vy = 0;
         player.grounded = true;
+        if (p.shortcut && player.beatBoosted && !player.shortcutRewarded) {
+          player.shortcutRewarded = true;
+          toast("BEAT-BOOST SHORTCUT!");
+        }
+        player.beatBoosted = false;
       }
     }
 
@@ -501,7 +514,7 @@
     ctx.fillStyle = isBase ? "#171e35" : "#1b2340";
     ctx.fillRect(p.x, p.y, p.w, p.h);
     ctx.shadowBlur = 0;
-    ctx.fillStyle = warning ? "#fff0a0" : palette.glow;
+    ctx.fillStyle = p.shortcut ? palette.accent : warning ? "#fff0a0" : palette.glow;
     ctx.fillRect(p.x, p.y, p.w, 4);
     ctx.fillStyle = "rgba(255,255,255,.16)";
     ctx.fillRect(p.x + 5, p.y + 7, Math.max(0, p.w - 10), 1);
@@ -516,6 +529,13 @@
       for (let sx = p.x + 8; sx < p.x + p.w; sx += 14) {
         ctx.beginPath(); ctx.moveTo(sx, p.y + 6); ctx.lineTo(sx + 8, p.y + p.h - 2); ctx.stroke();
       }
+    }
+    if (p.shortcut) {
+      ctx.fillStyle = palette.accent;
+      ctx.font = "9px 'DM Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("BEAT SHORTCUT", p.x + p.w / 2, p.y - 7);
+      ctx.textAlign = "left";
     }
     ctx.restore();
   }
