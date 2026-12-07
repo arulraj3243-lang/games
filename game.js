@@ -202,12 +202,13 @@
         room([
           solid(0, 468, 170, 72), waitZone(20, 420, 140, 16),
           moving(180, 380, 100, 16, "y", 50, 8, 2, true),
-          waitZone(330, 330, 130, 16),
-          timed(500, 290, 75, 16, [true, true, true, true, false, false, false, false]),
-          timed(600, 250, 75, 16, [true, true, true, true, false, false, false, false], 4),
-          waitZone(700, 225, 135, 16),
-          solid(820, 125, 140, 16)
-        ], [spike(190, 350, 80, 12, 3, 7)], { x: 900, y: 47 })
+          waitZone(320, 330, 110, 16),
+          timed(480, 290, 70, 16, [true, true, true, true, false, false, false, false]),
+          waitZone(600, 270, 90, 16),
+          timed(740, 230, 70, 16, [true, true, true, true, false, false, false, false], 4),
+          waitZone(830, 210, 90, 16),
+          solid(820, 110, 140, 16)
+        ], [], { x: 900, y: 32 })
       ]
     }
   ];
@@ -473,6 +474,7 @@
     } else {
       unlockedLevel = 5;
       localStorage.setItem("tempoTowerUnlocked", "5");
+      localStorage.setItem("tempoTowerCompleted", "true");
       screen = "victory";
     }
   }
