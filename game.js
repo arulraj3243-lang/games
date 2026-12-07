@@ -18,6 +18,7 @@
   const room = (platforms, hazards = [], exitAt = null) => ({ platforms, hazards, exit: exitAt });
   const solid = (x, y, w, h = 16) => ({ x, y, w, h, kind: "solid" });
   const shortcut = (x, y, w, h = 16) => ({ ...solid(x, y, w, h), shortcut: true });
+  const practice = (x, y, w, h) => ({ ...solid(x, y, w, h), practice: true });
   const moving = (x, y, w, h, axis, range, beats = 4) => ({
     x, y, w, h, kind: "moving", axis, range, beats
   });
@@ -48,9 +49,9 @@
           solid(735, 230, 85), solid(855, 190, 105), shortcut(515, 255, 85)
         ], [], { x: 900, y: 112 }),
         room([
-          solid(0, 468, 170, 72), solid(230, 408, 130), solid(415, 368, 125),
-          solid(595, 408, 130), solid(785, 468, 175, 72)
-        ])
+          solid(0, 468, 120, 72), solid(190, 430, 70),
+          practice(350, 420, 610, 120), solid(770, 330, 190)
+        ], [], { x: 900, y: 252 })
       ]
     },
     {
@@ -514,7 +515,7 @@
     ctx.fillStyle = isBase ? "#171e35" : "#1b2340";
     ctx.fillRect(p.x, p.y, p.w, p.h);
     ctx.shadowBlur = 0;
-    ctx.fillStyle = p.shortcut ? palette.accent : warning ? "#fff0a0" : palette.glow;
+    ctx.fillStyle = p.shortcut || p.practice ? palette.accent : warning ? "#fff0a0" : palette.glow;
     ctx.fillRect(p.x, p.y, p.w, 4);
     ctx.fillStyle = "rgba(255,255,255,.16)";
     ctx.fillRect(p.x + 5, p.y + 7, Math.max(0, p.w - 10), 1);
@@ -529,6 +530,23 @@
       for (let sx = p.x + 8; sx < p.x + p.w; sx += 14) {
         ctx.beginPath(); ctx.moveTo(sx, p.y + 6); ctx.lineTo(sx + 8, p.y + p.h - 2); ctx.stroke();
       }
+    } else if (p.practice) {
+      ctx.strokeStyle = palette.accent;
+      ctx.globalAlpha = 0.24;
+      for (let sx = p.x + 14; sx < p.x + p.w - 8; sx += 24) {
+        ctx.beginPath();
+        ctx.moveTo(sx, p.y + 14);
+        ctx.lineTo(sx + 6, p.y + 20);
+        ctx.lineTo(sx, p.y + 26);
+        ctx.stroke();
+      }
+    }
+    if (p.practice) {
+      ctx.fillStyle = palette.accent;
+      ctx.font = "9px 'DM Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("SAFE PRACTICE", p.x + p.w / 2, p.y - 7);
+      ctx.textAlign = "left";
     }
     if (p.shortcut) {
       ctx.fillStyle = palette.accent;
