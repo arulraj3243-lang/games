@@ -179,10 +179,20 @@
           solid(700, 420, 260, 120)
         ]),
         room([
-          solid(0, 468, 135, 72), timed(205, 425, 82, 16, [true, true, false, true]),
-          timed(345, 390, 82, 16, [true, false, true, true], 1), moving(485, 420, 82, 16, "x", 20, 2),
-          timed(625, 385, 82, 16, [true, false, true, true], 2), solid(820, 468, 140, 72)
-        ], [spike(750, 446, 46, 4, 2), spike(565, 446, 42, 4, 2, 1)]),
+          solid(0, 468, 120, 72),
+          timed(160, 430, 80, 16, [true, true, true, true, true, true, false, false]),
+          waitZone(280, 400, 110, 16),
+          timed(430, 360, 75, 16, [true, true, true, true, false, false, false, false]),
+          timed(535, 320, 75, 16, [true, true, true, true, false, false, false, false], 4),
+          waitZone(640, 300, 95, 16),
+          timed(775, 260, 70, 16, [true, true, true, true, true, true, false, false]),
+          timed(855, 220, 70, 16, [true, true, true, true, false, false, false, false], 4)
+        ], [
+          spike(160, 430, 80, 8, 2, 4),
+          spike(430, 360, 75, 8, 2),
+          spike(535, 320, 75, 8, 2, 4),
+          spike(775, 260, 150, 8, 2, 2)
+        ], { x: 900, y: 142 }),
         room([
           solid(0, 468, 130, 72), moving(200, 425, 82, 16, "x", 23, 2),
           timed(340, 385, 82, 16, [true, false, true, true]), timed(480, 420, 82, 16, [true, true, false, true], 1),
