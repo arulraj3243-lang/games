@@ -129,9 +129,8 @@
     {
       rooms: [
         room([
-          solid(0, 468, 150, 72), timed(220, 425, 105, 16, [true, true, false, true]),
-          solid(395, 385, 100), timed(560, 425, 105, 16, [true, false, true, true]), solid(800, 468, 160, 72)
-        ], [spike(705, 446, 54, 4, 2)]),
+          waitZone(0, 468, 360, 72), solid(360, 468, 140, 72), waitZone(500, 468, 460, 72)
+        ], [spike(370, 446, 120, 8, 2)]),
         room([
           solid(0, 468, 145, 72), timed(220, 425, 95, 16, [true, false, true, true]),
           timed(375, 390, 95, 16, [true, true, false, true], 1), timed(530, 420, 95, 16, [true, false, true, true], 2),
@@ -627,13 +626,14 @@
       const phase = ((beat + h.offset) % h.period + h.period) % h.period;
       const active = phase >= 0.8 && phase < h.activeBeats;
       const warning = !active && phase < 0.8 && phase > 0.35;
+      const warningPulse = warning ? 0.5 + 0.5 * Math.sin(((phase - 0.35) / 0.45) * Math.PI) : 0;
       const base = h.y + h.h;
       ctx.save();
       const color = active ? palette.danger : warning ? "#ffd381" : "#713b64";
       ctx.fillStyle = color;
-      ctx.globalAlpha = active ? 0.96 : warning ? 0.82 : 0.48;
+      ctx.globalAlpha = active ? 0.96 : warning ? 0.55 + warningPulse * 0.35 : 0.48;
       ctx.shadowColor = color;
-      ctx.shadowBlur = active || warning ? 15 : 4;
+      ctx.shadowBlur = active ? 15 : warning ? 4 + warningPulse * 12 : 4;
       ctx.beginPath();
       const count = Math.max(2, Math.floor(h.w / 16));
       for (let i = 0; i < count; i++) {
