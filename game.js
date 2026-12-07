@@ -95,9 +95,13 @@
           timed(420, 390, 160, 16, [true, true, false, false])
         ]),
         room([
-          solid(0, 468, 145, 72), timed(225, 430, 100, 16, [true, false, true, true]),
-          timed(390, 390, 105, 16, [true, true, false, true], 1), timed(560, 420, 105, 16, [true, false, true, true], 2),
-          solid(790, 468, 170, 72)
+          solid(0, 468, 160, 72),
+          timed(210, 430, 100, 16, [true, true, false, false]),
+          timed(350, 390, 100, 16, [true, true, false, false]),
+          solid(470, 370, 120),
+          timed(620, 390, 100, 16, [true, true, false, false], 2),
+          timed(755, 430, 100, 16, [true, true, false, false], 2),
+          solid(860, 468, 100, 72)
         ]),
         room([
           solid(0, 468, 140, 72), timed(220, 425, 100, 16, [true, true, false, false]),
@@ -517,19 +521,21 @@
     let warning = false;
     if (p.kind === "timed") {
       active = platformState(p, beat);
-      const phase = (beat + (p.offset || 0)) % 1;
-      const next = p.pattern[(Math.floor(beat) + 1 + (p.offset || 0)) % p.pattern.length];
-      warning = !!active && !next && phase > 0.68;
+      const offset = p.offset || 0;
+      const phase = (((beat + offset) % 1) + 1) % 1;
+      const nextStep = Math.floor(beat) + 1 + offset;
+      const next = !!p.pattern[((nextStep % p.pattern.length) + p.pattern.length) % p.pattern.length];
+      warning = active !== next && phase > 0.68;
     }
     if (!active) {
       ctx.save();
-      ctx.globalAlpha = 0.58;
-      ctx.strokeStyle = palette.inactive;
+      ctx.globalAlpha = warning ? 0.86 : 0.58;
+      ctx.strokeStyle = warning ? "#ffd381" : palette.inactive;
       ctx.setLineDash([6, 6]);
       ctx.lineWidth = 2;
       ctx.strokeRect(p.x, p.y, p.w, p.h);
       ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(8, 11, 23, .8)";
+      ctx.fillStyle = warning ? "rgba(255, 211, 129, .08)" : "rgba(8, 11, 23, .8)";
       ctx.fillRect(p.x, p.y, p.w, p.h);
       ctx.restore();
       return;
