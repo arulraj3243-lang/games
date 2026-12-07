@@ -39,9 +39,8 @@
           solid(445, 468, 160, 72), solid(705, 468, 255, 72)
         ]),
         room([
-          solid(0, 468, 170, 72), solid(225, 418, 125), solid(405, 388, 120),
-          solid(585, 408, 120), solid(765, 468, 195, 72)
-        ]),
+          solid(0, 468, 960, 72), solid(220, 430, 155), solid(475, 365, 175)
+        ], [], { x: 900, y: 390 }),
         room([
           solid(0, 468, 175, 72), solid(240, 418, 125), solid(420, 378, 125),
           solid(600, 418, 125), solid(790, 468, 170, 72)
@@ -181,6 +180,7 @@
   let beatNumber = -1;
   let lastFrame = 0;
   let transitionTimer = 0;
+  let beatBoostTimer = 0;
   let toastTimer = 0;
   let toastText = "";
   const held = new Set();
@@ -234,6 +234,7 @@
     player.grounded = false;
     player.coyote = 0;
     player.jumpBuffer = 0;
+    beatBoostTimer = 0;
     exit = { x: 900, y: 390, w: 34, h: 78, ...(data.exit || {}) };
     if (resetBeat && audio) {
       beatStart = audio.currentTime;
@@ -303,6 +304,7 @@
       if (transitionTimer <= 0) advance();
       return;
     }
+    beatBoostTimer = Math.max(0, beatBoostTimer - dt);
     const beat = elapsed() / beatDuration();
     updatePlatforms(beat);
     const newBeat = Math.floor(beat);
@@ -330,7 +332,10 @@
       player.grounded = false;
       player.coyote = 0;
       player.jumpBuffer = 0;
-      if (boost) toast("ON BEAT  + height");
+      if (boost) {
+        beatBoostTimer = 0.75;
+        toast("BEAT BOOST!  + HEIGHT");
+      }
     }
 
     player.x += player.vx * dt;
@@ -566,6 +571,24 @@
 
   function drawPlayer(palette) {
     ctx.save();
+    if (beatBoostTimer > 0) {
+      const progress = 1 - beatBoostTimer / 0.75;
+      ctx.globalAlpha = 1 - progress;
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = palette.glow;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.ellipse(
+        player.x + player.w / 2,
+        player.y + player.h / 2,
+        player.w / 2 + 5 + progress * 14,
+        player.h / 2 + 5 + progress * 10,
+        0, 0, Math.PI * 2
+      );
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     ctx.shadowColor = palette.glow;
     ctx.shadowBlur = 18;
     roundedRect(player.x, player.y, player.w, player.h, 7, palette.glow);
