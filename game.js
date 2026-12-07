@@ -21,8 +21,8 @@
   const solid = (x, y, w, h = 16) => ({ x, y, w, h, kind: "solid" });
   const shortcut = (x, y, w, h = 16) => ({ ...solid(x, y, w, h), shortcut: true });
   const practice = (x, y, w, h) => ({ ...solid(x, y, w, h), practice: true });
-  const moving = (x, y, w, h, axis, range, beats = 4) => ({
-    x, y, w, h, kind: "moving", axis, range, beats
+  const moving = (x, y, w, h, axis, range, beats = 4, dwell = 0, reverseStart = false) => ({
+    x, y, w, h, kind: "moving", axis, range, beats, dwell, reverseStart
   });
   const timed = (x, y, w, h, pattern, offset = 0) => ({
     x, y, w, h, kind: "timed", pattern, offset
@@ -63,9 +63,9 @@
           moving(390, 390, 140, 16, "x", 115, 4), solid(650, 340, 310)
         ], [], { x: 900, y: 262 }, { x: 62, y: 380 }),
         room([
-          solid(0, 468, 155, 72), moving(245, 430, 112, 16, "y", 42, 4),
-          solid(415, 380, 110), moving(590, 420, 112, 16, "x", 48, 4), solid(805, 468, 155, 72)
-        ]),
+          solid(0, 468, 450, 72), solid(0, 420, 180, 48),
+          moving(315, 390, 125, 16, "y", 50, 8, 2, true), solid(450, 320, 510)
+        ], [], { x: 900, y: 242 }, { x: 62, y: 380 }),
         room([
           solid(0, 468, 145, 72), moving(230, 418, 100, 16, "x", 35, 2),
           moving(405, 382, 100, 16, "y", 32, 2), moving(580, 418, 100, 16, "x", 40, 2),
@@ -300,9 +300,17 @@
     for (const p of currentPlatforms) {
       if (p.kind !== "moving") continue;
       const period = p.beats || 4;
-      const t = ((beat % period) + period) % period / period;
-      const triangle = 1 - Math.abs(2 * t - 1);
-      const offset = (triangle * 2 - 1) * p.range;
+      const travel = period / 2;
+      const dwell = p.dwell || 0;
+      const cycle = period + dwell * 2;
+      const phase = ((beat % cycle) + cycle) % cycle;
+      let progress;
+      if (phase < dwell) progress = 0;
+      else if (phase < dwell + travel) progress = (phase - dwell) / travel;
+      else if (phase < dwell * 2 + travel) progress = 1;
+      else progress = 1 - (phase - dwell * 2 - travel) / travel;
+      if (p.reverseStart) progress = 1 - progress;
+      const offset = (progress * 2 - 1) * p.range;
       const previousX = p.x;
       const previousY = p.y;
       p.x = p.baseX + (p.axis === "x" ? offset : 0);
@@ -537,7 +545,14 @@
     if (p.kind === "moving") {
       ctx.fillStyle = palette.accent;
       for (let sx = p.x + 10; sx < p.x + p.w - 5; sx += 17) {
-        ctx.beginPath(); ctx.moveTo(sx, p.y + 10); ctx.lineTo(sx + 5, p.y + 13); ctx.lineTo(sx, p.y + 15); ctx.fill();
+        ctx.beginPath();
+        if (p.axis === "y") {
+          ctx.moveTo(sx - 3, p.y + 10); ctx.lineTo(sx, p.y + 7); ctx.lineTo(sx + 3, p.y + 10);
+          ctx.moveTo(sx - 3, p.y + 12); ctx.lineTo(sx, p.y + 15); ctx.lineTo(sx + 3, p.y + 12);
+        } else {
+          ctx.moveTo(sx, p.y + 10); ctx.lineTo(sx + 5, p.y + 13); ctx.lineTo(sx, p.y + 15);
+        }
+        ctx.fill();
       }
     } else if (p.kind === "timed") {
       ctx.strokeStyle = palette.accent;
