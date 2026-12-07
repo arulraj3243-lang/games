@@ -21,6 +21,7 @@
   const solid = (x, y, w, h = 16) => ({ x, y, w, h, kind: "solid" });
   const shortcut = (x, y, w, h = 16) => ({ ...solid(x, y, w, h), shortcut: true });
   const practice = (x, y, w, h) => ({ ...solid(x, y, w, h), practice: true });
+  const waitZone = (x, y, w, h) => ({ ...solid(x, y, w, h), waitZone: true });
   const moving = (x, y, w, h, axis, range, beats = 4, dwell = 0, reverseStart = false, phaseOffset = 0) => ({
     x, y, w, h, kind: "moving", axis, range, beats, dwell, reverseStart, phaseOffset
   });
@@ -90,9 +91,8 @@
     {
       rooms: [
         room([
-          solid(0, 468, 155, 72), timed(240, 428, 115, 16, [true, true, false, true]),
-          solid(425, 388, 110), timed(600, 428, 115, 16, [true, true, false, true], 1),
-          solid(800, 468, 160, 72)
+          waitZone(0, 468, 280, 72), solid(280, 468, 680, 72),
+          timed(420, 390, 160, 16, [true, true, false, false])
         ]),
         room([
           solid(0, 468, 145, 72), timed(225, 430, 100, 16, [true, false, true, true]),
@@ -542,7 +542,8 @@
     ctx.fillStyle = isBase ? "#171e35" : "#1b2340";
     ctx.fillRect(p.x, p.y, p.w, p.h);
     ctx.shadowBlur = 0;
-    ctx.fillStyle = p.shortcut || p.practice ? palette.accent : warning ? "#fff0a0" : palette.glow;
+    ctx.fillStyle = p.shortcut || p.practice || p.waitZone
+      ? palette.accent : warning ? "#fff0a0" : palette.glow;
     ctx.fillRect(p.x, p.y, p.w, 4);
     ctx.fillStyle = "rgba(255,255,255,.16)";
     ctx.fillRect(p.x + 5, p.y + 7, Math.max(0, p.w - 10), 1);
@@ -574,12 +575,29 @@
         ctx.lineTo(sx, p.y + 26);
         ctx.stroke();
       }
+    } else if (p.waitZone) {
+      ctx.strokeStyle = palette.accent;
+      ctx.globalAlpha = 0.3;
+      for (let sx = p.x + 14; sx < p.x + p.w - 8; sx += 24) {
+        ctx.beginPath();
+        ctx.moveTo(sx, p.y + 13);
+        ctx.lineTo(sx + 7, p.y + 20);
+        ctx.stroke();
+      }
     }
     if (p.practice) {
       ctx.fillStyle = palette.accent;
       ctx.font = "9px 'DM Mono', monospace";
       ctx.textAlign = "center";
       ctx.fillText("SAFE PRACTICE", p.x + p.w / 2, p.y - 7);
+      ctx.textAlign = "left";
+    }
+    if (p.waitZone) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = palette.accent;
+      ctx.font = "9px 'DM Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("WAIT HERE", p.x + p.w / 2, p.y - 15);
       ctx.textAlign = "left";
     }
     if (p.shortcut) {
