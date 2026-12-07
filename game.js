@@ -21,8 +21,8 @@
   const solid = (x, y, w, h = 16) => ({ x, y, w, h, kind: "solid" });
   const shortcut = (x, y, w, h = 16) => ({ ...solid(x, y, w, h), shortcut: true });
   const practice = (x, y, w, h) => ({ ...solid(x, y, w, h), practice: true });
-  const moving = (x, y, w, h, axis, range, beats = 4, dwell = 0, reverseStart = false) => ({
-    x, y, w, h, kind: "moving", axis, range, beats, dwell, reverseStart
+  const moving = (x, y, w, h, axis, range, beats = 4, dwell = 0, reverseStart = false, phaseOffset = 0) => ({
+    x, y, w, h, kind: "moving", axis, range, beats, dwell, reverseStart, phaseOffset
   });
   const timed = (x, y, w, h, pattern, offset = 0) => ({
     x, y, w, h, kind: "timed", pattern, offset
@@ -67,9 +67,9 @@
           moving(315, 390, 125, 16, "y", 50, 8, 2, true), solid(450, 320, 510)
         ], [], { x: 900, y: 242 }, { x: 62, y: 380 }),
         room([
-          solid(0, 468, 145, 72), moving(230, 418, 100, 16, "x", 35, 2),
-          moving(405, 382, 100, 16, "y", 32, 2), moving(580, 418, 100, 16, "x", 40, 2),
-          solid(790, 468, 170, 72)
+          solid(0, 468, 165, 72), moving(220, 425, 120, 16, "x", 40, 4),
+          solid(400, 380, 140), moving(625, 380, 120, 16, "x", 65, 4, 0, false, 2),
+          solid(810, 468, 150, 72)
         ]),
         room([
           solid(0, 468, 160, 72), moving(250, 425, 110, 16, "y", 48, 2),
@@ -303,7 +303,7 @@
       const travel = period / 2;
       const dwell = p.dwell || 0;
       const cycle = period + dwell * 2;
-      const phase = ((beat % cycle) + cycle) % cycle;
+      const phase = (((beat + (p.phaseOffset || 0)) % cycle) + cycle) % cycle;
       let progress;
       if (phase < dwell) progress = 0;
       else if (phase < dwell + travel) progress = (phase - dwell) / travel;
