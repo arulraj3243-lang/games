@@ -200,11 +200,14 @@
           solid(865, 468, 95, 72)
         ], [spike(710, 446, 42, 4, 2)]),
         room([
-          solid(0, 468, 125, 72), timed(160, 420, 82, 16, [true, false, true, true]),
-          moving(275, 370, 82, 16, "x", 18, 2), timed(390, 320, 82, 16, [true, true, false, true], 1),
-          moving(505, 270, 82, 16, "y", 16, 2), timed(620, 220, 82, 16, [true, false, true, true], 2),
-          moving(735, 170, 82, 16, "x", 16, 2), solid(855, 120, 105, 16)
-        ], [spike(530, 248, 38, 4, 2), spike(755, 148, 38, 4, 2, 1)], { x: 900, y: 42 })
+          solid(0, 468, 170, 72), waitZone(20, 420, 140, 16),
+          moving(180, 380, 100, 16, "y", 50, 8, 2, true),
+          waitZone(330, 330, 130, 16),
+          timed(500, 290, 75, 16, [true, true, true, true, false, false, false, false]),
+          timed(600, 250, 75, 16, [true, true, true, true, false, false, false, false], 4),
+          waitZone(700, 225, 135, 16),
+          solid(820, 125, 140, 16)
+        ], [spike(190, 350, 80, 12, 3, 7)], { x: 900, y: 47 })
       ]
     }
   ];
