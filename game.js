@@ -109,10 +109,11 @@
           solid(680, 310, 110), timed(830, 270, 100, 16, [true, true, true, true, false, false], 2)
         ], [], { x: 860, y: 192 }),
         room([
-          solid(0, 468, 145, 72), timed(220, 425, 105, 16, [true, false, true, true]),
-          timed(395, 385, 105, 16, [true, true, false, true]), timed(570, 420, 105, 16, [true, false, true, true], 2),
-          timed(735, 385, 95, 16, [true, true, false, true], 1), solid(855, 468, 105, 72)
-        ]),
+          solid(0, 468, 180, 72),
+          moving(220, 390, 120, 16, "y", 50, 8, 2, true),
+          timed(410, 330, 120, 16, [false, false, false, false, false, true, true, true, false, false, false, false]),
+          solid(590, 280, 370)
+        ], [], { x: 900, y: 202 }),
         room([
           solid(0, 468, 140, 72), timed(215, 425, 100, 16, [true, true, false, true]),
           timed(375, 390, 100, 16, [true, false, true, true], 1), timed(535, 420, 100, 16, [true, true, false, true], 2),
