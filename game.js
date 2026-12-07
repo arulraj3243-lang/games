@@ -15,7 +15,9 @@
   ];
 
   // Every room is authored here: platform coordinates are in the 960 x 540 canvas.
-  const room = (platforms, hazards = [], exitAt = null) => ({ platforms, hazards, exit: exitAt });
+  const room = (platforms, hazards = [], exitAt = null, spawnAt = null) => ({
+    platforms, hazards, exit: exitAt, spawn: spawnAt
+  });
   const solid = (x, y, w, h = 16) => ({ x, y, w, h, kind: "solid" });
   const shortcut = (x, y, w, h = 16) => ({ ...solid(x, y, w, h), shortcut: true });
   const practice = (x, y, w, h) => ({ ...solid(x, y, w, h), practice: true });
@@ -57,9 +59,9 @@
     {
       rooms: [
         room([
-          solid(0, 468, 170, 72), moving(270, 425, 112, 16, "x", 38, 4),
-          solid(445, 392, 125), moving(635, 430, 108, 16, "x", 42, 4), solid(810, 468, 150, 72)
-        ]),
+          solid(0, 468, 650, 72), solid(0, 420, 180, 48),
+          moving(390, 390, 140, 16, "x", 115, 4), solid(650, 340, 310)
+        ], [], { x: 900, y: 262 }, { x: 62, y: 380 }),
         room([
           solid(0, 468, 155, 72), moving(245, 430, 112, 16, "y", 42, 4),
           solid(415, 380, 110), moving(590, 420, 112, 16, "x", 48, 4), solid(805, 468, 155, 72)
@@ -191,7 +193,7 @@
 
   const player = {
     x: 62, y: FLOOR - 40, w: 26, h: 40, vx: 0, vy: 0, grounded: false,
-    coyote: 0, jumpBuffer: 0, beatBoosted: false, shortcutRewarded: false
+    coyote: 0, jumpBuffer: 0, beatBoosted: false, shortcutRewarded: false, platform: null
   };
   let currentPlatforms = [];
   let currentHazards = [];
@@ -231,13 +233,14 @@
 
   function resetRoom(resetBeat = true) {
     const data = levels[levelIndex].rooms[phaseIndex];
-    currentPlatforms = data.platforms.map((p) => ({ ...p, baseX: p.x, baseY: p.y }));
+    currentPlatforms = data.platforms.map((p) => ({ ...p, baseX: p.x, baseY: p.y, dx: 0, dy: 0 }));
     currentHazards = data.hazards.map((h) => ({ ...h }));
-    player.x = 62;
-    player.y = FLOOR - player.h;
+    player.x = data.spawn ? data.spawn.x : 62;
+    player.y = data.spawn ? data.spawn.y : FLOOR - player.h;
     player.vx = 0;
     player.vy = 0;
     player.grounded = false;
+    player.platform = null;
     player.coyote = 0;
     player.jumpBuffer = 0;
     player.beatBoosted = false;
@@ -300,8 +303,12 @@
       const t = ((beat % period) + period) % period / period;
       const triangle = 1 - Math.abs(2 * t - 1);
       const offset = (triangle * 2 - 1) * p.range;
+      const previousX = p.x;
+      const previousY = p.y;
       p.x = p.baseX + (p.axis === "x" ? offset : 0);
       p.y = p.baseY + (p.axis === "y" ? offset : 0);
+      p.dx = p.x - previousX;
+      p.dy = p.y - previousY;
     }
   }
 
@@ -314,7 +321,12 @@
     }
     beatBoostTimer = Math.max(0, beatBoostTimer - dt);
     const beat = elapsed() / beatDuration();
+    const supportPlatform = player.grounded ? player.platform : null;
     updatePlatforms(beat);
+    if (supportPlatform && supportPlatform.kind === "moving") {
+      player.x += supportPlatform.dx;
+      player.y += supportPlatform.dy;
+    }
     const newBeat = Math.floor(beat);
     if (newBeat !== beatNumber) {
       beatNumber = newBeat;
@@ -338,6 +350,7 @@
       const boost = distance < 0.14;
       player.vy = boost ? -545 : -475;
       player.grounded = false;
+      player.platform = null;
       player.coyote = 0;
       player.jumpBuffer = 0;
       player.beatBoosted = boost;
@@ -353,6 +366,7 @@
     player.vy += 1350 * dt;
     player.y += player.vy * dt;
     player.grounded = false;
+    player.platform = null;
 
     const activePlatforms = currentPlatforms.filter((p) => p.kind !== "timed" || platformState(p, beat));
     for (const p of activePlatforms) {
@@ -362,6 +376,7 @@
         player.y = p.y - player.h;
         player.vy = 0;
         player.grounded = true;
+        player.platform = p;
         if (p.shortcut && player.beatBoosted && !player.shortcutRewarded) {
           player.shortcutRewarded = true;
           toast("BEAT-BOOST SHORTCUT!");
