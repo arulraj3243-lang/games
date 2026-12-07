@@ -104,10 +104,10 @@
           solid(860, 468, 100, 72)
         ]),
         room([
-          solid(0, 468, 140, 72), timed(220, 425, 100, 16, [true, true, false, false]),
-          solid(380, 380, 105), timed(545, 420, 100, 16, [true, false, true, true], 1),
-          solid(700, 380, 105), solid(840, 468, 120, 72)
-        ]),
+          solid(0, 468, 160, 72), timed(220, 430, 100, 16, [true, true, true, true, false, false]),
+          solid(370, 390, 110), timed(530, 350, 100, 16, [true, true, true, true, false, false], 4),
+          solid(680, 310, 110), timed(830, 270, 100, 16, [true, true, true, true, false, false], 2)
+        ], [], { x: 860, y: 192 }),
         room([
           solid(0, 468, 145, 72), timed(220, 425, 105, 16, [true, false, true, true]),
           timed(395, 385, 105, 16, [true, true, false, true]), timed(570, 420, 105, 16, [true, false, true, true], 2),
@@ -525,7 +525,7 @@
       const phase = (((beat + offset) % 1) + 1) % 1;
       const nextStep = Math.floor(beat) + 1 + offset;
       const next = !!p.pattern[((nextStep % p.pattern.length) + p.pattern.length) % p.pattern.length];
-      warning = active !== next && phase > 0.68;
+      warning = active !== next && phase > 0.5;
     }
     if (!active) {
       ctx.save();
